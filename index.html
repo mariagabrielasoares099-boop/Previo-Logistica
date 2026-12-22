@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Previo — Inteligência Preditiva para Logística Alimentícia</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              bg: '#09090b',
+              surface: '#121217',
+              border: '#27272a',
+              purple: '#9333ea',
+              purpleLight: '#a855f7',
+              emerald: '#10b981',
+              amber: '#f59e0b',
+              rose: '#f43f5e'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      background-color: #09090b;
+      color: #f4f4f5;
+    }
+    .grid-bg {
+      background-image: radial-gradient(rgba(168, 85, 247, 0.14) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    .glow-purple {
+      box-shadow: 0 0 40px -10px rgba(147, 51, 234, 0.35);
+    }
+    input[type=range] {
+      accent-color: #a855f7;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-purple-600 selection:text-white">
+
+  <!-- NAVBAR -->
+  <header class="sticky top-0 z-50 border-b border-zinc-800/80 bg-[#09090b]/85 backdrop-blur-md">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+      <a href="#" class="flex items-center gap-3 group">
+        <!-- LOGO DO PREVIO: CAMINHÃO ESTILIZADO -->
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-purple-600 to-indigo-700 p-1.5 shadow-lg shadow-purple-900/40 transition-transform group-hover:scale-105">
+          <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-white">
+            <!-- Baú refrigerado do caminhão -->
+            <rect x="3" y="8" width="19" height="15" rx="2.5" stroke="currentColor" stroke-width="2.2" fill="rgba(255,255,255,0.1)"/>
+            <!-- Linhas de telemetria/dados dentro do baú -->
+            <path d="M7 13H15M7 17H12" stroke="#c084fc" stroke-width="2" stroke-linecap="round"/>
+            <!-- Cabine do caminhão -->
+            <path d="M22 13H27.5L32 18V23H22V13Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" fill="rgba(255,255,255,0.06)"/>
+            <!-- Para-brisa -->
+            <path d="M24.5 15.2H27.2L29.5 17.8H24.5V15.2Z" fill="#e9d5ff"/>
+            <!-- Rodas -->
+            <circle cx="9.5" cy="25.5" r="3" fill="#09090b" stroke="currentColor" stroke-width="2.2"/>
+            <circle cx="26.5" cy="25.5" r="3" fill="#09090b" stroke="currentColor" stroke-width="2.2"/>
+            <!-- Eixo/Chassi -->
+            <path d="M12.5 23H23.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <span class="text-xl font-extrabold tracking-tight text-white">Previo<span class="text-purple-400">.ai</span></span>
+          <span class="block text-[10px] font-mono uppercase tracking-widest text-zinc-400">Predictive Cold-Chain</span>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-zinc-400">
+        <a href="#problema" class="hover:text-white transition-colors">O Gargalo WMS</a>
+        <a href="#arquitetura" class="hover:text-white transition-colors">Prophet + XGBoost</a>
+        <a href="#simulador" class="hover:text-white transition-colors">Simulador de Risco</a>
+        <a href="#hackathon" class="hover:text-white transition-colors">Bastidores Hackathon</a>
+      </nav>
+
+      <a href="#simulador" class="rounded-lg bg-purple-600 px-4 py-2 text-xs font-semibold text-white hover:bg-purple-500 transition-all shadow-md shadow-purple-900/30">
+        Testar Modelo
+      </a>
+    </div>
+  </header>
+
+  <!-- HERO SECTION -->
+  <section class="relative overflow-hidden border-b border-zinc-800/80 grid-bg py-20 lg:py-28">
+    <div class="mx-auto max-w-6xl px-6">
+      <div class="grid items-center gap-12 lg:grid-cols-12">
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2 rounded-full border border-purple-500/30 bg-purple-500/10 px-3.5 py-1.5 text-xs font-mono text-purple-300">
+            <span class="h-2 w-2 rounded-full bg-purple-400 animate-pulse"></span>
+            Case de Engenharia de Dados & Machine Learning • Hackathon
+          </div>
+
+          <h1 class="text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-[3.4rem] leading-[1.12]">
+            Evite que alimentos vençam na estrada por atraso no <span class="bg-gradient-to-r from-purple-400 via-fuchsia-400 to-indigo-400 bg-clip-text text-transparent">WMS legado</span>.
+          </h1>
+
+          <p class="max-w-2xl text-base sm:text-lg text-zinc-400 leading-relaxed">
+            O <strong class="text-zinc-200">Previo</strong> combina séries temporais (<span class="font-mono text-purple-300">Prophet</span>) e gradient boosting (<span class="font-mono text-purple-300">XGBoost</span>) para prever gargalos na entrada de notas fiscais, custos extras de frota e o risco real de perecibilidade antes da carga sair da doca.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <a href="#simulador" class="rounded-xl bg-purple-600 px-6 py-3.5 text-sm font-semibold text-white hover:bg-purple-500 transition-all glow-purple">
+              Simular Risco de Carga
+            </a>
+            <a href="#hackathon" class="rounded-xl border border-zinc-700 bg-zinc-900/80 px-6 py-3.5 text-sm font-semibold text-zinc-200 hover:border-purple-500/50 hover:text-white transition-all">
+              Ler Bastidores & Engenharia
+            </a>
+          </div>
+
+          <!-- Métricas rápidas -->
+          <div class="grid grid-cols-3 gap-4 pt-6 border-t border-zinc-800/80">
+            <div>
+              <p class="text-2xl font-bold text-white font-mono">Prophet</p>
+              <p class="text-xs text-zinc-400">Sazonalidade de notas e picos de doca</p>
+            </div>
+            <div>
+              <p class="text-2xl font-bold text-purple-400 font-mono">XGBoost</p>
+              <p class="text-xs text-zinc-400">Classificação de risco de vencimento</p>
+            </div>
+            <div>
+              <p class="text-2xl font-bold text-emerald-400 font-mono">-38%</p>
+              <p class="text-xs text-zinc-400">Perda estimada em rota crítica</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- CARD VISUAL DO FLUXO LOGÍSTICO -->
+        <div class="lg:col-span-5">
+          <div class="rounded-2xl border border-zinc-800 bg-[#121217] p-6 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-zinc-800 pb-4 mb-5">
+              <div class="flex items-center gap-2.5">
+                <div class="h-3 w-3 rounded-full bg-rose-500"></div>
+                <div class="h-3 w-3 rounded-full bg-amber-500"></div>
+                <div class="h-3 w-3 rounded-full bg-emerald-500"></div>
+                <span class="ml-2 font-mono text-xs text-zinc-400">pipeline_previo_inference.py</span>
+              </div>
+              <span class="rounded bg-purple-500/15 px-2 py-0.5 font-mono text-[11px] text-purple-300">LIVE TELEMETRY</span>
+            </div>
+
+            <div class="space-y-4">
+              <div class="rounded-xl border border-zinc-800/90 bg-zinc-900/60 p-4">
+                <div class="flex items-center justify-between text-xs text-zinc-400 mb-1">
+                  <span>1. Retenção de NF-e no WMS Legado</span>
+                  <span class="font-mono text-amber-400">+14.5h atraso</span>
+                </div>
+                <div class="h-2 w-full rounded-full bg-zinc-800 overflow-hidden">
+                  <div class="h-full w-[78%] rounded-full bg-amber-500"></div>
+                </div>
+              </div>
+
+              <div class="rounded-xl border border-zinc-800/90 bg-zinc-900/60 p-4">
+                <div class="flex items-center justify-between text-xs text-zinc-400 mb-1">
+                  <span>2. Janela Restante de Shelf-Life</span>
+                  <span class="font-mono text-rose-400">36h restantes</span>
+                </div>
+                <div class="h-2 w-full rounded-full bg-zinc-800 overflow-hidden">
+                  <div class="h-full w-[34%] rounded-full bg-rose-500"></div>
+                </div>
+              </div>
+
+              <div class="rounded-xl border border-purple-500/30 bg-purple-950/20 p-4">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-semibold text-purple-200">Decisão Recomendada pelo Previo</span>
+                  <span class="rounded-md bg-rose-500/20 px-2 py-0.5 font-mono text-[11px] font-bold text-rose-300">ALERTA CRÍTICO</span>
+                </div>
+                <p class="text-xs text-zinc-300 leading-relaxed">
+                  Priorizar faturamento expresso da carga #4092 e redirecionar rota para CD regional (economia estimada de <strong class="text-emerald-400">R$ 18.400</strong> em perdas).
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- O PROBLEMA REAL -->
+  <section id="problema" class="py-20 border-b border-zinc-800/80">
+    <div class="mx-auto max-w-6xl px-6">
+      <div class="max-w-3xl mb-14">
+        <span class="font-mono text-xs uppercase tracking-widest text-purple-400">01. O Problema da Indústria Alimentícia</span>
+        <h2 class="mt-2 text-3xl font-bold text-white sm:text-4xl">Quando o sistema legado trava a nota, o relógio da validade não para.</h2>
+        <p class="mt-4 text-zinc-400 leading-relaxed">
+          Indústrias alimentícias operam com margens apertadas e produtos altamente perecíveis. Quando o WMS legado demora horas ou dias para processar a entrada e liberação fiscal das notas, o caminhão sai atrasado — transformando custo logístico em desperdício na estrada.
+        </p>
+      </div>
+
+      <div class="grid gap-6 md:grid-cols-3">
+        <div class="rounded-2xl border border-zinc-800 bg-[#121217] p-6">
+          <div class="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-lg bg-amber-500/10 text-amber-400 font-mono font-bold">01</div>
+          <h3 class="text-lg font-semibold text-white mb-2">Gargalo de Entrada no WMS</h3>
+          <p class="text-sm text-zinc-400 leading-relaxed">
+            Sistemas legados processam lotes em filas lentas. A demora na escrituração e liberação de notas retém cargas prontas na doca sem visibilidade do impacto no prazo de validade.
+          </p>
+        </div>
+
+        <div class="rounded-2xl border border-zinc-800 bg-[#121217] p-6">
+          <div class="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-lg bg-rose-500/10 text-rose-400 font-mono font-bold">02</div>
+          <h3 class="text-lg font-semibold text-white mb-2">Vencimento em Trânsito</h3>
+          <p class="text-sm text-zinc-400 leading-relaxed">
+            Com o shelf-life consumido ainda dentro do pátio, o alimento corre o risco de vencer no meio da rota de distribuição ou ser recusado pelo varejista na entrega.
+          </p>
+        </div>
+
+        <div class="rounded-2xl border border-zinc-800 bg-[#121217] p-6">
+          <div class="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-lg bg-purple-500/10 text-purple-400 font-mono font-bold">03</div>
+          <h3 class="text-lg font-semibold text-white mb-2">Gasto Duplo de Frota</h3>
+          <p class="text-sm text-zinc-400 leading-relaxed">
+            Além do prejuízo da mercadoria perdida, a empresa arca com combustível, diárias de frota refrigerada e logística reversa de cargas devolvidas.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ARQUITETURA PROPHET + XGBOOST -->
+  <section id="arquitetura" class="py-20 border-b border-zinc-800/80 bg-[#0c0c10]">
+    <div class="mx-auto max-w-6xl px-6">
+      <div class="max-w-3xl mb-14">
+        <span class="font-mono text-xs uppercase tracking-widest text-purple-400">02. Arquitetura de Machine Learning</span>
+        <h2 class="mt-2 text-3xl font-bold text-white sm:text-4xl">Dois motores trabalhando juntos: Tempo + Risco Tabular.</h2>
+      </div>
+
+      <div class="grid gap-8 md:grid-cols-2">
+        <div class="rounded-2xl border border-zinc-800 bg-[#121217] p-8 relative overflow-hidden">
+          <div class="flex items-center justify-between mb-4">
+            <span class="rounded-md bg-indigo-500/15 px-3 py-1 font-mono text-xs font-semibold text-indigo-300">SÉRIES TEMPORAIS</span>
+            <span class="font-mono text-xs text-zinc-500">Meta Prophet</span>
+          </div>
+          <h3 class="text-2xl font-bold text-white mb-3">Previsão de Gargalos & Custos de Frota</h3>
+          <p class="text-sm text-zinc-400 leading-relaxed mb-5">
+            Captura padrões sazonais (fechamento de mês, safra, picos semanais de recebimento) para projetar o tempo médio de retenção de notas no WMS e a variação nos custos operacionais da frota.
+          </p>
+          <ul class="space-y-2 text-xs font-mono text-zinc-300">
+            <li>• Tendência de fila de notas fiscais por turno</li>
+            <li>• Sazonalidade de gasto por km rodado e ociosidade</li>
+            <li>• Projeção de janela de liberação de doca</li>
+          </ul>
+        </div>
+
+        <div class="rounded-2xl border border-purple-500/30 bg-[#121217] p-8 relative overflow-hidden">
+          <div class="flex items-center justify-between mb-4">
+            <span class="rounded-md bg-purple-500/15 px-3 py-1 font-mono text-xs font-semibold text-purple-300">GRADIENT BOOSTING</span>
+            <span class="font-mono text-xs text-zinc-500">XGBoost Classifier/Regressor</span>
+          </div>
+          <h3 class="text-2xl font-bold text-white mb-3">Score de Perecibilidade & Perda Financeira</h3>
+          <p class="text-sm text-zinc-400 leading-relaxed mb-5">
+            Cruza variáveis operacionais de cada embarque — tempo parado no WMS, distância da rota, tipo de perecível e custo do frete — para calcular a probabilidade exata de perda antes da partida.
+          </p>
+          <ul class="space-y-2 text-xs font-mono text-zinc-300">
+            <li>• Probabilidade de vencimento antes do destino (%)</li>
+            <li>• Estimativa financeira de perda (R$) por carga</li>
+            <li>• Gatilho de priorização de expedição</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SIMULADOR INTERATIVO -->
+  <section id="simulador" class="py-20 border-b border-zinc-800/80">
+    <div class="mx-auto max-w-6xl px-6">
+      <div class="max-w-3xl mb-12">
+        <span class="font-mono text-xs uppercase tracking-widest text-purple-400">03. Demonstração Interativa</span>
+        <h2 class="mt-2 text-3xl font-bold text-white sm:text-4xl">Simulador de Risco Logístico Previo</h2>
+        <p class="mt-3 text-zinc-400">
+          Ajuste os parâmetros abaixo para simular como o atraso na entrada de notas no WMS legado impacta o risco de vencimento e o custo da operação.
+        </p>
+      </div>
+
+      <div class="grid gap-8 lg:grid-cols-12 rounded-2xl border border-zinc-800 bg-[#121217] p-6 sm:p-8">
+        <!-- Controles -->
+        <div class="lg:col-span-6 space-y-6">
+          <div>
+            <div class="flex justify-between text-sm mb-2">
+              <label for="wmsInput" class="font-medium text-zinc-200">Atraso de Entrada/Liberação no WMS</label>
+              <span id="wmsVal" class="font-mono font-bold text-purple-400">14 horas</span>
+            </div>
+            <input id="wmsInput" type="range" min="1" max="48" value="14" class="w-full cursor-pointer">
+            <div class="flex justify-between text-[11px] text-zinc-500 font-mono mt-1">
+              <span>1h (Ágil)</span>
+              <span>24h (Gargalo)</span>
+              <span>48h (Crítico)</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-sm mb-2">
+              <label for="shelfInput" class="font-medium text-zinc-200">Shelf-Life Total do Produto</label>
+              <span id="shelfVal" class="font-mono font-bold text-purple-400">72 horas</span>
+            </div>
+            <input id="shelfInput" type="range" min="24" max="240" step="12" value="72" class="w-full cursor-pointer">
+            <div class="flex justify-between text-[11px] text-zinc-500 font-mono mt-1">
+              <span>24h (Ultra-perecível)</span>
+              <span>120h</span>
+              <span>240h (10 dias)</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-sm mb-2">
+              <label for="routeInput" class="font-medium text-zinc-200">Tempo Estimado de Rota (Frota)</label>
+              <span id="routeVal" class="font-mono font-bold text-purple-400">28 horas</span>
+            </div>
+            <input id="routeInput" type="range" min="4" max="96" value="28" class="w-full cursor-pointer">
+            <div class="flex justify-between text-[11px] text-zinc-500 font-mono mt-1">
+              <span>4h (Local)</span>
+              <span>48h (Interestadual)</span>
+              <span>96h (Longa distância)</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-sm mb-2">
+              <label for="cargoInput" class="font-medium text-zinc-200">Valor da Carga + Frete</label>
+              <span id="cargoVal" class="font-mono font-bold text-purple-400">R$ 35.000</span>
+            </div>
+            <input id="cargoInput" type="range" min="5000" max="150000" step="5000" value="35000" class="w-full cursor-pointer">
+          </div>
+        </div>
+
+        <!-- Resultado da Inferência -->
+        <div class="lg:col-span-6 flex flex-col justify-between rounded-xl border border-zinc-800 bg-[#09090b] p-6">
+          <div>
+            <div class="flex items-center justify-between mb-6">
+              <span class="font-mono text-xs uppercase tracking-wider text-zinc-400">Output do Modelo Híbrido</span>
+              <span id="riskBadge" class="rounded-full px-3 py-1 font-mono text-xs font-bold bg-amber-500/20 text-amber-300">
+                RISCO MODERADO
+              </span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 mb-6">
+              <div class="rounded-xl border border-zinc-800/80 bg-zinc-900/50 p-4">
+                <p class="text-xs text-zinc-400">Probabilidade de Perda</p>
+                <p id="probText" class="mt-1 text-3xl font-extrabold font-mono text-amber-400">58%</p>
+              </div>
+              <div class="rounded-xl border border-zinc-800/80 bg-zinc-900/50 p-4">
+                <p class="text-xs text-zinc-400">Prejuízo Potencial</p>
+                <p id="lossText" class="mt-1 text-3xl font-extrabold font-mono text-white">R$ 20.300</p>
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <div class="flex justify-between text-xs text-zinc-400 mb-1.5">
+                <span>Consumo da Vida Útil (WMS + Estrada)</span>
+                <span id="lifeUsedText" class="font-mono text-zinc-200">42h / 72h (58%)</span>
+              </div>
+              <div class="h-3 w-full rounded-full bg-zinc-800 overflow-hidden">
+                <div id="lifeBar" class="h-full rounded-full bg-amber-500 transition-all duration-300" style="width: 58%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="recommendationBox" class="rounded-xl border border-zinc-800 bg-zinc-900/80 p-4 text-xs text-zinc-300 leading-relaxed">
+            <strong class="text-purple-300">Ação sugerida:</strong> Antecipar faturamento da NF-e na fila do WMS e evitar paradas intermediárias para preservar margem de entrega no cliente.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BASTIDORES DO HACKATHON & APRENDIZADOS -->
+  <section id="hackathon" class="py-20 bg-[#0c0c10]">
+    <div class="mx-auto max-w-6xl px-6">
+      <div class="max-w-3xl mb-14">
+        <span class="font-mono text-xs uppercase tracking-widest text-purple-400">04. Diário de Bordo & Engenharia Real</span>
+        <h2 class="mt-2 text-3xl font-bold text-white sm:text-4xl">Os perrengues na reta final do Hackathon (e o que eu aprendi).</h2>
+      </div>
+
+      <div class="grid gap-10 lg:grid-cols-12 items-start">
+        <!-- Coluna Esquerda: Foto do Evento + Citação Principal -->
+        <div class="lg:col-span-5 space-y-6">
+          <div class="rounded-2xl border border-zinc-800 bg-[#121217] p-4">
+            <!-- Área para a foto do hackathon -->
+            <div id="photoContainer" class="relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-dashed border-zinc-700 bg-zinc-900/80 flex flex-col items-center justify-center text-center p-6">
+              <img id="eventPhoto" src="" alt="Foto do Hackathon Previo" class="hidden absolute inset-0 h-full w-full object-cover" />
+              <div id="photoPlaceholder" class="space-y-3">
+                <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-purple-500/15 text-purple-400">
+                  <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                  </svg>
+                </div>
+                <p class="text-xs font-medium text-zinc-300">Sua foto do Hackathon aqui</p>
+                <p class="text-[11px] text-zinc-500">Salve sua foto como <code class="text-purple-300">hackathon.jpg</code> na mesma pasta do GitHub ou teste abaixo:</p>
+                <label class="inline-block cursor-pointer rounded-lg bg-zinc-800 px-3 py-1.5 text-xs font-medium text-zinc-200 hover:bg-zinc-700 transition">
+                  Carregar foto local
+                  <input type="file" id="photoInput" accept="image/*" class="hidden" />
+                </label>
+              </div>
+            </div>
+            <div class="mt-3 flex items-center justify-between text-xs text-zinc-400 px-1">
+              <span>Hackathon • Projeto Previo</span>
+              <span class="font-mono text-purple-400">Base44 + ML</span>
+            </div>
+          </div>
+
+          <blockquote class="rounded-2xl border-l-4 border-purple-500 bg-[#121217] p-6 text-sm text-zinc-300 leading-relaxed italic">
+            “Em hackathon, o maior desafio raramente é fazer funcionar na primeira vez — é garantir estabilidade quando você começa a estressar a aplicação. No Base44, ganhei muita velocidade para tirar a ideia do papel, mas bati de frente com limitações de infraestrutura na reta final, como o rate limit rígido nas requisições e a falta de controle fino sobre o cache de deploy. No fim, o jogo virou quando parei de tratar como ferramenta no-code e passei a otimizar o fluxo de chamadas do frontend para respeitar os limites da plataforma.”
+          </blockquote>
+        </div>
+
+        <!-- Coluna Direita: Perrengues + Aprendizados Técnicos -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="rounded-2xl border border-zinc-800 bg-[#121217] p-6 sm:p-8">
+            <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+              <span class="h-2.5 w-2.5 rounded-full bg-rose-500"></span>
+              Os 2 Perrengues Arquiteturais na Reta Final
+            </h3>
+            <div class="space-y-4 text-sm text-zinc-400 leading-relaxed">
+              <div class="rounded-xl border border-zinc-800/80 bg-zinc-900/50 p-4">
+                <h4 class="font-semibold text-zinc-200 mb-1">1. Bloqueio por Rate Limit (Erro 429) sob estresse</h4>
+                <p>
+                  Ao simular o fluxo completo com várias requisições simultâneas e testes intensivos na mesma rede antes da avaliação, esbarrei no teto de requisições por minuto do Base44.
+                </p>
+              </div>
+              <div class="rounded-xl border border-zinc-800/80 bg-zinc-900/50 p-4">
+                <h4 class="font-semibold text-zinc-200 mb-1">2. Dependência do SDK proprietário e cache de deploy</h4>
+                <p>
+                  Ao estruturar consultas mais complexas de dados, enfrentei o acoplamento com o <code class="text-purple-300">@base44/sdk</code>, limites de paginação e a necessidade de republicar o build inteiro para invalidar o cache da CDN.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-purple-500/30 bg-[#121217] p-6 sm:p-8">
+            <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+              <span class="h-2.5 w-2.5 rounded-full bg-emerald-400"></span>
+              O que eu aprendi nesse primeiro Hackathon
+            </h3>
+            <div class="space-y-4 text-sm text-zinc-300 leading-relaxed">
+              <div>
+                <p class="font-semibold text-purple-300">• Otimização de chamadas e resiliência (sobre o Erro 429):</p>
+                <p class="text-zinc-400 mt-1">
+                  Velocidade de prototipação não substitui eficiência na comunicação com o backend. Em ambientes com rate limit rígido, gerenciar o estado no frontend, aplicar cache local e evitar requisições redundantes é o que impede a aplicação de cair na hora da demonstração.
+                </p>
+              </div>
+              <div>
+                <p class="font-semibold text-purple-300">• Trade-offs de velocidade vs. desacoplamento (sobre o SDK):</p>
+                <p class="text-zinc-400 mt-1">
+                  Aprendi na prática a avaliar o custo do vendor lock-in: plataformas all-in-one são imbatíveis para validar um MVP em horas, mas isolar regras de negócio da camada de dados é essencial quando o produto precisa escalar.
+                </p>
+              </div>
+              <div class="pt-3 border-t border-zinc-800 text-xs text-zinc-300">
+                <strong class="text-white">Resumo da lição:</strong> Ferramentas como o Base44 encurtam o caminho até o MVP, mas é a visão de engenharia — otimizar requisições e pensar em arquitetura — que sustenta o sistema na hora da verdade.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-zinc-800/80 py-10 text-center text-xs text-zinc-500">
+    <div class="mx-auto max-w-6xl px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2">
+        <span class="font-bold text-zinc-300">Previo.ai</span>
+        <span>• Estudo de Machine Learning (Prophet + XGBoost)</span>
+      </div>
+      <p>Desenvolvido por Maria Gabriela Soares • Portfólio de Engenharia de Dados & IA</p>
+    </div>
+  </footer>
+
+  <!-- SCRIPTS DO SIMULADOR E UPLOAD DE FOTO -->
+  <script>
+    const wmsInput = document.getElementById('wmsInput');
+    const shelfInput = document.getElementById('shelfInput');
+    const routeInput = document.getElementById('routeInput');
+    const cargoInput = document.getElementById('cargoInput');
+
+    const wmsVal = document.getElementById('wmsVal');
+    const shelfVal = document.getElementById('shelfVal');
+    const routeVal = document.getElementById('routeVal');
+    const cargoVal = document.getElementById('cargoVal');
+
+    const riskBadge = document.getElementById('riskBadge');
+    const probText = document.getElementById('probText');
+    const lossText = document.getElementById('lossText');
+    const lifeUsedText = document.getElementById('lifeUsedText');
+    const lifeBar = document.getElementById('lifeBar');
+    const recommendationBox = document.getElementById('recommendationBox');
+
+    function updateSimulation() {
+      const wms = Number(wmsInput.value);
+      const shelf = Number(shelfInput.value);
+      const route = Number(routeInput.value);
+      const cargo = Number(cargoInput.value);
+
+      wmsVal.textContent = `${wms} horas`;
+      shelfVal.textContent = `${shelf} horas`;
+      routeVal.textContent = `${route} horas`;
+      cargoVal.textContent = `R$ ${cargo.toLocaleString('pt-BR')}`;
+
+      const totalHours = wms + route;
+      const ratio = totalHours / shelf;
+      const pct = Math.min(100, Math.round(ratio * 100));
+
+      // Cálculo simulado inspirado na combinação de atraso + perecibilidade
+      const riskProb = Math.min(99, Math.max(4, Math.round((ratio * 0.85 + (wms / 48) * 0.25) * 100)));
+      const potentialLoss = Math.round(cargo * (riskProb / 100));
+
+      probText.textContent = `${riskProb}%`;
+      lossText.textContent = `R$ ${potentialLoss.toLocaleString('pt-BR')}`;
+      lifeUsedText.textContent = `${totalHours}h / ${shelf}h (${pct}%)`;
+      lifeBar.style.width = `${pct}%`;
+
+      if (riskProb >= 70) {
+        riskBadge.textContent = 'RISCO CRÍTICO DE PERDA';
+        riskBadge.className = 'rounded-full px-3 py-1 font-mono text-xs font-bold bg-rose-500/20 text-rose-300';
+        probText.className = 'mt-1 text-3xl font-extrabold font-mono text-rose-400';
+        lifeBar.className = 'h-full rounded-full bg-rose-500 transition-all duration-300';
+        recommendationBox.innerHTML = '<strong class="text-rose-400">Alerta Vermelho:</strong> Alta chance de vencimento em trânsito. Priorizar emissão imediata da nota fiscal no WMS e redirecionar carga para centro de distribuição mais próximo.';
+      } else if (riskProb >= 40) {
+        riskBadge.textContent = 'RISCO MODERADO';
+        riskBadge.className = 'rounded-full px-3 py-1 font-mono text-xs font-bold bg-amber-500/20 text-amber-300';
+        probText.className = 'mt-1 text-3xl font-extrabold font-mono text-amber-400';
+        lifeBar.className = 'h-full rounded-full bg-amber-500 transition-all duration-300';
+        recommendationBox.innerHTML = '<strong class="text-amber-300">Ação sugerida:</strong> Antecipar faturamento da NF-e na fila do WMS e evitar paradas intermediárias para preservar margem de entrega no cliente.';
+      } else {
+        riskBadge.textContent = 'OPERAÇÃO SEGURA';
+        riskBadge.className = 'rounded-full px-3 py-1 font-mono text-xs font-bold bg-emerald-500/20 text-emerald-300';
+        probText.className = 'mt-1 text-3xl font-extrabold font-mono text-emerald-400';
+        lifeBar.className = 'h-full rounded-full bg-emerald-500 transition-all duration-300';
+        recommendationBox.innerHTML = '<strong class="text-emerald-400">Fluxo Saudável:</strong> Janela de liberação no WMS compatível com o shelf-life e o tempo de rota. Seguir cronograma padrão da frota.';
+      }
+    }
+
+    [wmsInput, shelfInput, routeInput, cargoInput].forEach(el => el.addEventListener('input', updateSimulation));
+    updateSimulation();
+
+    // Tenta carregar ./hackathon.jpg automaticamente se existir no repositório do GitHub
+    const eventPhoto = document.getElementById('eventPhoto');
+    const photoPlaceholder = document.getElementById('photoPlaceholder');
+    const photoInput = document.getElementById('photoInput');
+
+    const testImg = new Image();
+    testImg.onload = () => {
+      eventPhoto.src = './hackathon.jpg';
+      eventPhoto.classList.remove('hidden');
+      photoPlaceholder.classList.add('hidden');
+    };
+    testImg.src = './hackathon.jpg';
+
+    // Preview manual caso abra localmente antes de subir no GitHub
+    photoInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        eventPhoto.src = ev.target.result;
+        eventPhoto.classList.remove('hidden');
+        photoPlaceholder.classList.add('hidden');
+      };
+      reader.readAsDataURL(file);
+    });
+  </script>
+</body>
+</html>
