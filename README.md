@@ -1,59 +1,31 @@
-# Previo.ai — Predictive Cold-Chain
+# Previo.ai 🚚 — primeira versão (HTML e JavaScript)
 
-Landing page de um estudo de Machine Learning feito em hackathon: **Previo** usa **Prophet** e **XGBoost** para prever o risco de alimentos perecíveis vencerem em trânsito quando o **WMS legado** demora a dar entrada nas notas fiscais.
+Protótipo de hackathon que simula o risco de alimentos perecíveis vencerem em trânsito quando o **WMS legado** demora a liberar as notas fiscais.
 
-## O problema
+### 👉 [Demo na Vercel](https://previo-logistica.vercel.app) · [Código da versão Next.js](https://github.com/mariagabrielasoares099-boop/Previo--Logistica)
 
-Em indústrias alimentícias, o atraso na escrituração e liberação de NF-e no WMS consome o shelf-life ainda na doca. O resultado é perda de mercadoria, recusa no varejo e gasto duplo de frota refrigerada.
+A demo publicada é a versão em **React, TypeScript e Next.js**. Este repositório guarda a landing page original, sem framework.
 
-## Arquitetura de ML (conceito)
+![Tela inicial do Previo](docs/tela.jpg)
 
-| Modelo | Papel |
-|---|---|
-| **Prophet** | Séries temporais: sazonalidade da retenção de notas no WMS e dos custos de frota. |
-| **XGBoost** | Classificação do risco de vencimento em trânsito e estimativa do prejuízo financeiro por carga. |
-
-> **Nota:** a página é uma demonstração. O simulador interativo usa uma fórmula heurística em JavaScript, não os modelos treinados, e os números do hero (ex.: `-38%`, `R$ 18.400`) são ilustrativos.
+> Os números são uma **estimativa educacional**, calculada por fórmula heurística. Prophet e XGBoost são a arquitetura proposta; não há modelos treinados.
 
 ## O que tem na página
 
-- Hero, problema e arquitetura técnica
-- **Simulador de risco** com 4 sliders: atraso no WMS, shelf-life, horas de rota e valor da carga. Calcula probabilidade de perda, prejuízo e recomendação operacional
-- Bastidores do hackathon: desafios com rate limit (Erro 429) e dependência do `@base44/sdk`, além dos aprendizados
+- Problema e arquitetura proposta: **Prophet** (quando a fila trava) e **XGBoost** (quanto a carga arrisca)
+- Simulador com 4 variáveis e cenários prontos: Carga Local, Gargalo WMS e Rota Crítica
+- Bastidores: Erro 429, `@base44/sdk` e cache de deploy
+- Menu no celular, foco visível e respeito a `prefers-reduced-motion`
 
-## Estrutura do projeto
+## O hackathon
 
-```
-Previo-Logistica/
-├── index.html       # Landing page
-├── app.js           # Simulador e foto
-├── styles.css       # Tailwind compilado (gerado de src.css)
-├── vercel.json      # Headers de segurança
-├── hackathon.jpg    # (opcional) foto do evento, carregada automaticamente
-├── README.md
-└── .gitignore
-```
+![Sala do hackathon durante uma apresentação](hackathon.jpg)
 
 ## Como rodar
 
-Não há build no deploy. Abra o `index.html` no navegador, ou sirva a pasta:
-
 ```bash
-python3 -m http.server 8000
-# http://localhost:8000
+python3 -m http.server 8000   # http://localhost:8000
 ```
-
-## Foto do hackathon
-
-Salve a imagem como `hackathon.jpg` na raiz. Sem ela, a página mostra um botão para pré-visualizar uma foto local.
-
-## Deploy no GitHub Pages
-
-Em **Settings → Pages**, selecione a branch `main` e a pasta `/ (root)`.
-
-## Segurança
-
-Headers em `vercel.json`, CSP sem `'unsafe-inline'` e nenhum script de terceiros. O GitHub Pages não aplica `vercel.json`; lá vale só a CSP da tag `<meta>`.
 
 Depois de mudar classes no HTML ou no JS, gere o CSS de novo:
 
@@ -61,10 +33,21 @@ Depois de mudar classes no HTML ou no JS, gere o CSS de novo:
 npx tailwindcss@3.4.17 -c tailwind.config.js -i src.css -o styles.css --minify
 ```
 
+## Estrutura
+
+```
+index.html      # página
+app.js          # menu, simulador e foto
+src.css         # tokens e componentes (fonte)
+styles.css      # CSS compilado
+hackathon.jpg   # foto do evento
+vercel.json     # headers de segurança
+```
+
 ## Stack
 
-HTML5 · Tailwind CSS (compilado) · JavaScript puro · Fontes Inter e JetBrains Mono
+HTML5 · Tailwind CSS (compilado) · JavaScript puro
 
 ## Autoria
 
-Desenvolvido por Maria Gabriela Soares — Portfólio de Engenharia de Dados & IA.
+Desenvolvido por Maria Gabriela Soares, com apoio do Claude Code.
