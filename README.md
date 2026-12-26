@@ -2,7 +2,8 @@
 
 Protótipo de hackathon que simula o risco de alimentos perecíveis vencerem em trânsito quando o **WMS legado** demora a liberar as notas fiscais.
 
-### 👉 [Demo na Vercel](https://previo-logistica.vercel.app) · [Código da versão Next.js](https://github.com/mariagabrielasoares099-boop/Previo--Logistica)
+- **Demo:** https://previo-logistica.vercel.app
+- **Código:** https://github.com/mariagabrielasoares099-boop/Previo--Logistica
 
 A demo publicada é a versão em **React, TypeScript e Next.js**. Este repositório guarda a landing page original, sem framework.
 
