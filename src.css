@@ -1,0 +1,18 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  background-color: #09090b;
+  color: #f4f4f5;
+}
+.grid-bg {
+  background-image: radial-gradient(rgba(168, 85, 247, 0.14) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+.glow-purple {
+  box-shadow: 0 0 40px -10px rgba(147, 51, 234, 0.35);
+}
+input[type=range] {
+  accent-color: #a855f7;
+}

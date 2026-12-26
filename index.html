@@ -2,51 +2,12 @@
 <html lang="pt-BR" class="dark scroll-smooth">
 <head>
   <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'none'; form-action 'none'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Previo — Inteligência Preditiva para Logística Alimentícia</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            brand: {
-              bg: '#09090b',
-              surface: '#121217',
-              border: '#27272a',
-              purple: '#9333ea',
-              purpleLight: '#a855f7',
-              emerald: '#10b981',
-              amber: '#f59e0b',
-              rose: '#f43f5e'
-            }
-          },
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace']
-          }
-        }
-      }
-    }
-  </script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <style>
-    body {
-      background-color: #09090b;
-      color: #f4f4f5;
-    }
-    .grid-bg {
-      background-image: radial-gradient(rgba(168, 85, 247, 0.14) 1px, transparent 1px);
-      background-size: 28px 28px;
-    }
-    .glow-purple {
-      box-shadow: 0 0 40px -10px rgba(147, 51, 234, 0.35);
-    }
-    input[type=range] {
-      accent-color: #a855f7;
-    }
-  </style>
+  <link href="./styles.css" rel="stylesheet">
 </head>
 <body class="antialiased selection:bg-purple-600 selection:text-white">
 
@@ -357,7 +318,7 @@
                 <span id="lifeUsedText" class="font-mono text-zinc-200">42h / 72h (58%)</span>
               </div>
               <div class="h-3 w-full rounded-full bg-zinc-800 overflow-hidden">
-                <div id="lifeBar" class="h-full rounded-full bg-amber-500 transition-all duration-300" style="width: 58%"></div>
+                <div id="lifeBar" class="h-full rounded-full bg-amber-500 transition-all duration-300 w-[58%]"></div>
               </div>
             </div>
           </div>
@@ -472,98 +433,6 @@
     </div>
   </footer>
 
-  <!-- SCRIPTS DO SIMULADOR E UPLOAD DE FOTO -->
-  <script>
-    const wmsInput = document.getElementById('wmsInput');
-    const shelfInput = document.getElementById('shelfInput');
-    const routeInput = document.getElementById('routeInput');
-    const cargoInput = document.getElementById('cargoInput');
-
-    const wmsVal = document.getElementById('wmsVal');
-    const shelfVal = document.getElementById('shelfVal');
-    const routeVal = document.getElementById('routeVal');
-    const cargoVal = document.getElementById('cargoVal');
-
-    const riskBadge = document.getElementById('riskBadge');
-    const probText = document.getElementById('probText');
-    const lossText = document.getElementById('lossText');
-    const lifeUsedText = document.getElementById('lifeUsedText');
-    const lifeBar = document.getElementById('lifeBar');
-    const recommendationBox = document.getElementById('recommendationBox');
-
-    function updateSimulation() {
-      const wms = Number(wmsInput.value);
-      const shelf = Number(shelfInput.value);
-      const route = Number(routeInput.value);
-      const cargo = Number(cargoInput.value);
-
-      wmsVal.textContent = `${wms} horas`;
-      shelfVal.textContent = `${shelf} horas`;
-      routeVal.textContent = `${route} horas`;
-      cargoVal.textContent = `R$ ${cargo.toLocaleString('pt-BR')}`;
-
-      const totalHours = wms + route;
-      const ratio = totalHours / shelf;
-      const pct = Math.min(100, Math.round(ratio * 100));
-
-      // Cálculo simulado inspirado na combinação de atraso + perecibilidade
-      const riskProb = Math.min(99, Math.max(4, Math.round((ratio * 0.85 + (wms / 48) * 0.25) * 100)));
-      const potentialLoss = Math.round(cargo * (riskProb / 100));
-
-      probText.textContent = `${riskProb}%`;
-      lossText.textContent = `R$ ${potentialLoss.toLocaleString('pt-BR')}`;
-      lifeUsedText.textContent = `${totalHours}h / ${shelf}h (${pct}%)`;
-      lifeBar.style.width = `${pct}%`;
-
-      if (riskProb >= 70) {
-        riskBadge.textContent = 'RISCO CRÍTICO DE PERDA';
-        riskBadge.className = 'rounded-full px-3 py-1 font-mono text-xs font-bold bg-rose-500/20 text-rose-300';
-        probText.className = 'mt-1 text-3xl font-extrabold font-mono text-rose-400';
-        lifeBar.className = 'h-full rounded-full bg-rose-500 transition-all duration-300';
-        recommendationBox.innerHTML = '<strong class="text-rose-400">Alerta Vermelho:</strong> Alta chance de vencimento em trânsito. Priorizar emissão imediata da nota fiscal no WMS e redirecionar carga para centro de distribuição mais próximo.';
-      } else if (riskProb >= 40) {
-        riskBadge.textContent = 'RISCO MODERADO';
-        riskBadge.className = 'rounded-full px-3 py-1 font-mono text-xs font-bold bg-amber-500/20 text-amber-300';
-        probText.className = 'mt-1 text-3xl font-extrabold font-mono text-amber-400';
-        lifeBar.className = 'h-full rounded-full bg-amber-500 transition-all duration-300';
-        recommendationBox.innerHTML = '<strong class="text-amber-300">Ação sugerida:</strong> Antecipar faturamento da NF-e na fila do WMS e evitar paradas intermediárias para preservar margem de entrega no cliente.';
-      } else {
-        riskBadge.textContent = 'OPERAÇÃO SEGURA';
-        riskBadge.className = 'rounded-full px-3 py-1 font-mono text-xs font-bold bg-emerald-500/20 text-emerald-300';
-        probText.className = 'mt-1 text-3xl font-extrabold font-mono text-emerald-400';
-        lifeBar.className = 'h-full rounded-full bg-emerald-500 transition-all duration-300';
-        recommendationBox.innerHTML = '<strong class="text-emerald-400">Fluxo Saudável:</strong> Janela de liberação no WMS compatível com o shelf-life e o tempo de rota. Seguir cronograma padrão da frota.';
-      }
-    }
-
-    [wmsInput, shelfInput, routeInput, cargoInput].forEach(el => el.addEventListener('input', updateSimulation));
-    updateSimulation();
-
-    // Tenta carregar ./hackathon.jpg automaticamente se existir no repositório do GitHub
-    const eventPhoto = document.getElementById('eventPhoto');
-    const photoPlaceholder = document.getElementById('photoPlaceholder');
-    const photoInput = document.getElementById('photoInput');
-
-    const testImg = new Image();
-    testImg.onload = () => {
-      eventPhoto.src = './hackathon.jpg';
-      eventPhoto.classList.remove('hidden');
-      photoPlaceholder.classList.add('hidden');
-    };
-    testImg.src = './hackathon.jpg';
-
-    // Preview manual caso abra localmente antes de subir no GitHub
-    photoInput.addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        eventPhoto.src = ev.target.result;
-        eventPhoto.classList.remove('hidden');
-        photoPlaceholder.classList.add('hidden');
-      };
-      reader.readAsDataURL(file);
-    });
-  </script>
+  <script src="./app.js"></script>
 </body>
 </html>

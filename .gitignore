@@ -3,3 +3,18 @@ Thumbs.db
 *.log
 .vscode/
 .idea/
+
+# segredos
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+*Passwords*.csv
+
+# build e ferramentas
+node_modules/
+.vercel/

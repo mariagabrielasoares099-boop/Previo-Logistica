@@ -25,7 +25,10 @@ Em indústrias alimentícias, o atraso na escrituração e liberação de NF-e n
 
 ```
 Previo-Logistica/
-├── index.html       # Landing page (HTML5 + Tailwind via CDN + JS puro)
+├── index.html       # Landing page
+├── app.js           # Simulador e foto
+├── styles.css       # Tailwind compilado (gerado de src.css)
+├── vercel.json      # Headers de segurança
 ├── hackathon.jpg    # (opcional) foto do evento, carregada automaticamente
 ├── README.md
 └── .gitignore
@@ -33,7 +36,7 @@ Previo-Logistica/
 
 ## Como rodar
 
-Não há build nem dependências. Abra o `index.html` no navegador, ou sirva a pasta:
+Não há build no deploy. Abra o `index.html` no navegador, ou sirva a pasta:
 
 ```bash
 python3 -m http.server 8000
@@ -48,9 +51,19 @@ Salve a imagem como `hackathon.jpg` na raiz. Sem ela, a página mostra um botão
 
 Em **Settings → Pages**, selecione a branch `main` e a pasta `/ (root)`.
 
+## Segurança
+
+Headers em `vercel.json`, CSP sem `'unsafe-inline'` e nenhum script de terceiros. O GitHub Pages não aplica `vercel.json`; lá vale só a CSP da tag `<meta>`.
+
+Depois de mudar classes no HTML ou no JS, gere o CSS de novo:
+
+```bash
+npx tailwindcss@3.4.17 -c tailwind.config.js -i src.css -o styles.css --minify
+```
+
 ## Stack
 
-HTML5 · Tailwind CSS (CDN) · JavaScript puro · Fontes Inter e JetBrains Mono
+HTML5 · Tailwind CSS (compilado) · JavaScript puro · Fontes Inter e JetBrains Mono
 
 ## Autoria
 
